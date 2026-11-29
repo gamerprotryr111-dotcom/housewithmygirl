@@ -156,10 +156,10 @@ function openAlbum(){alOpen=true;for(const k in keys)keys[k]=0;tv={x:0,z:0};for(
 function closeAlbum(){alOpen=false;alb.classList.remove('on');rd.classList.remove('on')}
 // 🎵 своя песня на пластинке (хранится в браузере)
 // ☁️ общий альбом через Supabase: впиши Project URL и anon/publishable key (Project Settings → API)
-const SB={url:'',key:''};let phId=[],sbErr='';
+const SB={url:'https://odzwwzpqsbhrzprriibw.supabase.co',key:'sb_publishable_DnCs4LPdCN-WMSY3YgMiZQ_UOd5xiox'};let phId=[],sbErr='';
 const sbH=()=>{const h={apikey:SB.key,'Content-Type':'application/json'};if(SB.key.startsWith('eyJ'))h.Authorization='Bearer '+SB.key;return h};
-async function sbLoad(){if(!SB.url)return;try{const r=await fetch(SB.url+'/rest/v1/photos?select=id,data&order=id',{headers:sbH()});if(!r.ok)throw 0;const a=await r.json();ph=a.map(x=>x.data);phId=a.map(x=>x.id);sbErr=''}catch(_){sbErr='Не получилось загрузить общий альбом'}render()}
-async function sbAdd(d){if(!SB.url)return null;try{const r=await fetch(SB.url+'/rest/v1/photos',{method:'POST',headers:{...sbH(),Prefer:'return=representation'},body:JSON.stringify({data:d})});if(!r.ok)throw 0;sbErr='';return(await r.json())[0].id}catch(_){sbErr='Фото не сохранилось в общий альбом';return null}}
+async function sbLoad(){if(!SB.url)return;try{const r=await fetch(SB.url+'/rest/v1/photos?select=id,data&order=id',{headers:sbH()});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));const a=await r.json();ph=a.map(x=>x.data);phId=a.map(x=>x.id);sbErr='☁ общий альбом подключён'}catch(e){sbErr='Ошибка загрузки: '+(e&&e.message||e)}render()}
+async function sbAdd(d){if(!SB.url)return null;try{const r=await fetch(SB.url+'/rest/v1/photos',{method:'POST',headers:{...sbH(),Prefer:'return=representation'},body:JSON.stringify({data:d})});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));sbErr='☁ общий альбом подключён';return(await r.json())[0].id}catch(e){sbErr='Ошибка сохранения: '+(e&&e.message||e);return null}}
 function sbDel(id){if(!SB.url||id==null)return;fetch(SB.url+'/rest/v1/photos?id=eq.'+id,{method:'DELETE',headers:sbH()}).catch(()=>{})}
 let vol=.7;try{const x=localStorage.getItem('vol');if(x!==null)vol=Math.max(0,Math.min(1,+x))}catch(_){}
 const rv=document.getElementById('rv');rv.value=Math.round(vol*100);const vs=document.getElementById('vs');vs.value=Math.round(vol*100);const setV=x=>{vol=x/100;rv.value=vs.value=x;au();try{localStorage.setItem('vol',vol)}catch(_){}};rv.oninput=()=>setV(+rv.value);vs.oninput=()=>setV(+vs.value);
